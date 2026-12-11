@@ -1,0 +1,136 @@
+<div class="tela">
+  <header class="tela__topo">
+    <div>
+      <h1 class="tela__titulo">Divisão</h1>
+      <p class="tela__sub">Para onde vai cada real que entra</p>
+    </div>
+  </header>
+
+  <section class="renda">
+    <div class="renda__linha">
+      <div>
+        <p class="renda__rotulo">{{ entrouMes() ? 'Recebido em ' + nomeMes() : 'Renda mensal' }}</p>
+        <p class="renda__valor">{{ base() | currency }}</p>
+      </div>
+      <button mat-stroked-button (click)="editarRenda()">
+        {{ cfg().rendaMensal ? 'Renda: ' + (cfg().rendaMensal | currency) : 'Definir renda' }}
+      </button>
+    </div>
+
+    @if (base() > 0) {
+      <div class="faixa" aria-hidden="true">
+        @for (f of fatias(); track f.id) {
+          <span [style.flex]="f.percentual" [style.background]="f.cor"></span>
+        }
+        @if (somaPct() < 100) { <span class="livre" [style.flex]="100 - somaPct()"></span> }
+      </div>
+    }
+
+    <div class="fatias">
+      @for (f of fatias(); track f.id) {
+        <button class="fatia" (click)="editarFatia(f)">
+          <span class="fatia__cor" [style.background]="f.cor"></span>
+          <span class="fatia__nome">{{ f.nome }}</span>
+          <span class="fatia__pct">{{ f.percentual }}%</span>
+          <span class="fatia__valor num">{{ f.valor | currency }}</span>
+        </button>
+      }
+    </div>
+    @if (somaPct() !== 100) {
+      <p class="aviso-soma">As fatias somam {{ somaPct() }}%. Ajuste para fechar 100%.</p>
+    }
+    <button mat-button (click)="editarFatia()"><mat-icon>add</mat-icon>Adicionar fatia</button>
+  </section>
+
+  <section class="bloco">
+    <div class="topo-linha">
+      <h2 class="bloco__titulo">Recebimentos de {{ nomeMes() }}</h2>
+      <button mat-button (click)="novaEntrada()"><mat-icon>add</mat-icon>Lançar</button>
+    </div>
+    @for (e of entradasMes(); track e.id) {
+      <button class="item" (click)="novaEntrada(e)">
+        <span class="item__icone verde"><mat-icon>south_west</mat-icon></span>
+        <span class="item__corpo">
+          <span class="item__nome">{{ e.descricao }}</span>
+          <span class="item__meta">{{ e.data | date: 'dd/MM' }}</span>
+        </span>
+        <span class="item__valor verde">{{ e.valor | currency }}</span>
+      </button>
+    } @empty {
+      <p class="nada">Lance o que recebeu neste mês, como salário e extras. É isso que aparece como entrada no resumo.</p>
+    }
+  </section>
+
+  <section class="bloco">
+    <div class="topo-linha">
+      <h2 class="bloco__titulo">Investimentos</h2>
+      <button mat-button (click)="novoAporte()"><mat-icon>add</mat-icon>Aporte</button>
+    </div>
+    <div class="investido">
+      <div>
+        <p class="investido__rotulo">Investido até agora</p>
+        <p class="investido__valor num">{{ investido() | currency }}</p>
+      </div>
+      <button mat-stroked-button (click)="editarInicial()">
+        {{ cfg().investidoInicial ? 'Saldo inicial: ' + (cfg().investidoInicial | currency) : 'Informar saldo atual' }}
+      </button>
+    </div>
+    @if (planejadoInvestir() > 0) {
+      <p class="investido__plano">
+        Planejado para {{ nomeMes() }}: <strong class="num">{{ planejadoInvestir() | currency }}</strong>.
+        @if (aportadoMes() >= planejadoInvestir()) { Meta do mês cumprida. }
+        @else { Falta aportar <strong class="num">{{ planejadoInvestir() - aportadoMes() | currency }}</strong>. }
+      </p>
+    }
+    @for (a of aportesRecentes(); track a.id) {
+      <button class="item" (click)="novoAporte(a)">
+        <span class="item__icone verde"><mat-icon>savings</mat-icon></span>
+        <span class="item__corpo">
+          <span class="item__nome">{{ a.descricao }}</span>
+          <span class="item__meta">{{ a.data | date: 'dd/MM/yyyy' }}</span>
+        </span>
+        <span class="item__valor verde">{{ a.valor | currency }}</span>
+      </button>
+    } @empty {
+      <p class="nada">Registre cada valor que você guardar. O total aparece no resumo.</p>
+    }
+  </section>
+
+  <section class="bloco ajustes">
+    <h2 class="bloco__titulo">Ajustes</h2>
+    <button class="item" (click)="editarAlertas()">
+      <span class="item__icone"><mat-icon>notifications</mat-icon></span>
+      <span class="item__corpo">
+        <span class="item__nome">Quando avisar</span>
+        <span class="item__meta">Fatura em {{ cfg().faturaAviso }}% e {{ cfg().faturaPerigo }}%, parcelas até {{ cfg().parcelasMaxPct }}% da renda</span>
+      </span>
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+    <button class="item" (click)="exportar()">
+      <span class="item__icone"><mat-icon>download</mat-icon></span>
+      <span class="item__corpo">
+        <span class="item__nome">Exportar backup</span>
+        <span class="item__meta">Seus dados ficam só neste aparelho. Guarde uma cópia de vez em quando.</span>
+      </span>
+    </button>
+    <label class="item">
+      <span class="item__icone"><mat-icon>upload</mat-icon></span>
+      <span class="item__corpo">
+        <span class="item__nome">Restaurar backup</span>
+        <span class="item__meta">Substitui os dados atuais pelos do arquivo</span>
+      </span>
+      <input type="file" accept="application/json,.json" hidden (change)="importar($event)" />
+    </label>
+    <button class="item" (click)="store.carregarExemplo()">
+      <span class="item__icone"><mat-icon>science</mat-icon></span>
+      <span class="item__corpo">
+        <span class="item__nome">Carregar dados de exemplo</span>
+        <span class="item__meta">Substitui tudo por um mês fictício para explorar o app</span>
+      </span>
+    </button>
+    <button class="item perigo" (click)="apagarTudo()">
+      <span class="item__icone"><mat-icon>delete_forever</mat-icon></span>
+      <span class="item__corpo"><span class="item__nome">Apagar todos os dados</span></span>
+    </button>
+  </section>
+</div>

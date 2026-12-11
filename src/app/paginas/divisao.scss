@@ -1,0 +1,60 @@
+.renda {
+  border-radius: var(--raio-g);
+  padding: 22px;
+  margin-bottom: 14px;
+  background: var(--roxo-fundo);
+  border: 1px solid #3b2470;
+}
+.renda__linha { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.renda__rotulo { color: var(--roxo-claro); font-size: 0.875rem; }
+.renda__valor {
+  font-family: var(--fonte-display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.faixa {
+  display: flex;
+  gap: 4px;
+  height: 18px;
+  margin: 18px 0 8px;
+  span { border-radius: 6px; min-width: 0; }
+  .livre { background: repeating-linear-gradient(45deg, #3b2470 0 6px, transparent 6px 12px); }
+}
+.fatias { margin-top: 8px; }
+.fatia {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #3b2470;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.fatia__cor { width: 12px; height: 12px; border-radius: 4px; }
+.fatia__nome { font-weight: 600; }
+.fatia__pct { color: var(--roxo-claro); font-size: 0.875rem; }
+.fatia__valor { font-weight: 700; min-width: 96px; text-align: right; }
+.aviso-soma { color: var(--amarelo); font-size: 0.875rem; margin-top: 10px; }
+
+.topo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .bloco__titulo { margin: 0; }
+}
+.verde { color: var(--verde); }
+.nada { color: var(--texto-2); padding: 8px 0; font-size: 0.9375rem; }
+
+.investido { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.investido__rotulo { color: var(--texto-2); font-size: 0.875rem; }
+.investido__valor { font-family: var(--fonte-display); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.04em; color: var(--verde); }
+.investido__plano { color: var(--texto-2); font-size: 0.875rem; margin-bottom: 6px; strong { color: var(--texto); } }
+
+.ajustes .item { color: var(--texto); }
+.ajustes .perigo { color: var(--perigo); .item__icone { color: var(--perigo); } }

@@ -1,0 +1,92 @@
+<div class="tela">
+  <header class="tela__topo">
+    <div>
+      <h1 class="tela__titulo">Cartões</h1>
+      <p class="tela__sub">A soma dos lançamentos forma a fatura</p>
+    </div>
+    <button mat-stroked-button (click)="novoCartao()"><mat-icon>add</mat-icon>Cartão</button>
+  </header>
+
+  @if (!faturas().length) {
+    <div class="vazio-tela">
+      <mat-icon>credit_card</mat-icon>
+      <p>Adicione seus cartões e defina uma meta de gasto para cada fatura. O app avisa quando você chegar perto dela.</p>
+      <button mat-flat-button (click)="novoCartao()">Adicionar primeiro cartão</button>
+    </div>
+  } @else {
+    <div class="seletor-mes">
+      @if (deslocamento() !== 0) {
+        <button mat-button class="seletor-mes__voltar" (click)="deslocamento.set(0)">Ir para a fatura aberta</button>
+      }
+      <button mat-icon-button aria-label="Mês anterior" (click)="deslocamento.set(deslocamento() - 1)"><mat-icon>chevron_left</mat-icon></button>
+      <span class="seletor-mes__texto">
+        <strong>Fatura de {{ nomeMes() }}</strong>
+        <small>
+          @switch (situacao()) {
+            @case ('aberta') { aberta, recebe as compras de agora }
+            @case ('fechada') { já fechou, é a que você paga agora }
+            @case ('futura') { parcelas e assinaturas que virão }
+            @default { fatura anterior }
+          }
+        </small>
+      </span>
+      <button mat-icon-button aria-label="Próximo mês" (click)="deslocamento.set(deslocamento() + 1)"><mat-icon>chevron_right</mat-icon></button>
+    </div>
+
+    <div class="carrossel" role="tablist" aria-label="Seus cartões">
+      @for (f of faturas(); track f.cartao.id) {
+        <button class="plastico" role="tab" [attr.aria-selected]="f.cartao.id === atual().cartao.id"
+          [style.--cor]="f.cartao.cor" (click)="selecionadoId.set(f.cartao.id)">
+          <span class="plastico__nome">{{ f.cartao.nome }}</span>
+          <span class="plastico__total">{{ f.total | currency }}</span>
+          <span class="plastico__datas">Fatura de {{ rotulo(f.mes) }}, fecha dia {{ f.cartao.diaFechamento }}, vence dia {{ f.cartao.diaVencimento }}</span>
+          @if (f.cartao.limiteGasto) {
+            <span class="plastico__pct" [class.alto]="f.pct >= cfg().faturaAviso">{{ f.pct | number: '1.0-0' }}%</span>
+          }
+        </button>
+      }
+    </div>
+
+    @if (atual(); as f) {
+      <section class="bloco">
+        @if (f.cartao.limiteGasto) {
+          <div class="meta">
+            <div>
+              <p class="meta__rotulo">{{ f.total <= f.cartao.limiteGasto ? 'Ainda cabe na meta' : 'Acima da meta' }}</p>
+              <p class="meta__valor" [class.ruim]="f.total > f.cartao.limiteGasto">{{ (f.cartao.limiteGasto - f.total) | currency }}</p>
+            </div>
+            <p class="meta__de">meta de {{ f.cartao.limiteGasto | currency }}</p>
+          </div>
+          <app-medidor [pct]="f.pct" [aviso]="cfg().faturaAviso" [perigo]="cfg().faturaPerigo" [legenda]="true" [rotulo]="'Fatura ' + f.cartao.nome" />
+        } @else {
+          <p class="sem-meta">Sem meta de gasto. <button mat-button (click)="editarCartao(f.cartao)">Definir meta</button></p>
+        }
+      </section>
+
+      <section class="bloco">
+        <div class="lista-topo">
+          <h2 class="bloco__titulo">Lançamentos</h2>
+          <button mat-button (click)="editarCartao(f.cartao)">Editar cartão</button>
+        </div>
+        @for (i of f.itens; track i.id) {
+          <button class="item" (click)="editarItem(i.id, i.tipo)" [attr.aria-label]="i.descricao">
+            <span class="item__icone" [style.color]="cor(i.categoria)"><mat-icon>{{ icone(i.categoria) }}</mat-icon></span>
+            <span class="item__corpo">
+              <span class="item__nome">{{ i.descricao }}</span>
+              <span class="item__meta">
+                @if (i.data) { {{ i.data | date: 'dd/MM' }} }
+                {{ i.categoria }}
+                @if (i.detalhe) { <span class="etiqueta">{{ i.detalhe }}</span> }
+              </span>
+            </span>
+            <span class="item__valor">{{ i.valor | currency }}</span>
+          </button>
+        } @empty {
+          <p class="nada">Nenhum lançamento nesta fatura.</p>
+        }
+      </section>
+    }
+
+    <button mat-fab extended class="fab" (click)="lancar()"><mat-icon>add</mat-icon>Compra</button>
+  }
+</div>

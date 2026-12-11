@@ -1,0 +1,159 @@
+<div class="tela">
+  <header class="tela__topo">
+    <div>
+      <h1 class="tela__titulo">Contas</h1>
+      <p class="tela__sub">O que se repete todo mês</p>
+    </div>
+  </header>
+
+  <mat-tab-group [selectedIndex]="aba()" (selectedIndexChange)="aba.set($event)" mat-stretch-tabs animationDuration="200ms">
+    <!-- Assinaturas -->
+    <mat-tab label="Assinaturas">
+      <div class="aba">
+        <div class="resumo-aba">
+          <div>
+            <p class="resumo-aba__rotulo">Por mês</p>
+            <p class="resumo-aba__valor">{{ totalAssinaturas() | currency }}</p>
+          </div>
+          <div class="resumo-aba__lado">
+            <p class="resumo-aba__rotulo">Por ano</p>
+            <p class="num">{{ totalAssinaturas() * 12 | currency }}</p>
+          </div>
+        </div>
+
+        <section class="bloco">
+          @for (a of assinaturas(); track a.id) {
+            <div class="item" [class.inativa]="!a.ativa" (click)="editarAssinatura(a)" role="button" tabindex="0" (keydown.enter)="editarAssinatura(a)">
+              <span class="item__icone" [style.color]="cor(a.categoria)"><mat-icon>{{ icone(a.categoria) }}</mat-icon></span>
+              <span class="item__corpo">
+                <span class="item__nome">{{ a.nome }}</span>
+                <span class="item__meta">Dia {{ a.diaCobranca }}, {{ nomeCartao(a.cartaoId) }}</span>
+              </span>
+              <span class="item__valor">
+                {{ a.valor | currency }}
+                @if (variacao(a); as v) {
+                  <span class="variacao" [class.subiu]="v > 0" [class.desceu]="v < 0">
+                    <mat-icon>{{ v > 0 ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>{{ v | percent: '1.0-0' }}
+                  </span>
+                }
+              </span>
+              <mat-slide-toggle [checked]="a.ativa" (click)="$event.stopPropagation()" (change)="alternarAssinatura(a)"
+                [attr.aria-label]="(a.ativa ? 'Pausar ' : 'Reativar ') + a.nome"></mat-slide-toggle>
+            </div>
+          } @empty {
+            <div class="vazio-tela">
+              <mat-icon>autorenew</mat-icon>
+              <p>Cadastre tudo o que você paga todo mês, como streaming, academia e apps. O app avisa quando algum preço subir.</p>
+            </div>
+          }
+        </section>
+      </div>
+    </mat-tab>
+
+    <!-- Fixas e dívidas -->
+    <mat-tab label="Fixas">
+      <div class="aba">
+        <div class="resumo-aba">
+          <div>
+            <p class="resumo-aba__rotulo">Total do mês</p>
+            <p class="resumo-aba__valor">{{ totalContas() | currency }}</p>
+          </div>
+          <div class="resumo-aba__lado">
+            <p class="resumo-aba__rotulo">Já pago</p>
+            <p class="num verde">{{ pagoContas() | currency }}</p>
+          </div>
+        </div>
+
+        <section class="bloco">
+          @for (x of contas(); track x.c.id) {
+            <div class="item" [class.inativa]="!x.ativa" (click)="editarConta(x.c)" role="button" tabindex="0" (keydown.enter)="editarConta(x.c)">
+              <button class="check" [class.feito]="x.pago" [disabled]="!x.ativa" (click)="alternarPago(x.c, $event)"
+                [attr.aria-label]="x.pago ? 'Desmarcar pagamento de ' + x.c.nome : 'Marcar ' + x.c.nome + ' como pago'">
+                <mat-icon>{{ x.pago ? 'check' : '' }}</mat-icon>
+              </button>
+              <span class="item__corpo">
+                <span class="item__nome">{{ x.c.nome }}</span>
+                <span class="item__meta">{{ x.meta }}</span>
+                @if (x.c.totalParcelas && x.ativa) {
+                  <span class="progresso"><span [style.width.%]="(x.parcela / x.c.totalParcelas) * 100"></span></span>
+                }
+              </span>
+              <span class="item__valor">{{ x.c.valor | currency }}</span>
+            </div>
+          } @empty {
+            <div class="vazio-tela">
+              <mat-icon>receipt_long</mat-icon>
+              <p>Aluguel, condomínio, financiamento do carro, internet. Cadastre aqui e marque como pago a cada mês.</p>
+            </div>
+          }
+        </section>
+      </div>
+    </mat-tab>
+
+    <!-- Parcelas -->
+    <mat-tab label="Parcelas">
+      <div class="aba">
+        <section class="diag" [class]="'diag n-' + diagnostico().nivel">
+          <p class="diag__rotulo">Parcelas no mês que vem</p>
+          <p class="diag__valor">{{ proximoMes().valor | currency }}
+            @if (renda()) { <span>{{ proximoMes().pct / 100 | percent: '1.0-0' }} da renda</span> }
+          </p>
+          @if (renda()) {
+            <app-medidor [pct]="(proximoMes().pct / limitePct()) * 100" [aviso]="66" [perigo]="100" rotulo="Parcelas sobre o teto da renda" />
+          }
+          <p class="diag__texto">{{ diagnostico().texto }}</p>
+        </section>
+
+        <section class="bloco">
+          <h2 class="bloco__titulo">Próximos meses</h2>
+          <div class="tempo">
+            @for (m of linhaTempo(); track m.mes) {
+              <div class="tempo__mes">
+                <span class="tempo__valor num">{{ m.valor | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+                <span class="tempo__barra"><span [style.height.%]="m.h" [class.alto]="m.pct >= limitePct()"></span></span>
+                <span class="tempo__rotulo">{{ m.rotulo }}</span>
+              </div>
+            }
+          </div>
+          <p class="tempo__nota">Saldo parcelado a pagar: <strong class="num">{{ saldoParcelado() | currency }}</strong></p>
+        </section>
+
+        <section class="bloco">
+          <h2 class="bloco__titulo">Compras parceladas</h2>
+          @for (x of compras(); track x.l.id) {
+            <div class="item item--estatico">
+              <span class="item__icone" [style.color]="cor(x.l.categoria)"><mat-icon>{{ icone(x.l.categoria) }}</mat-icon></span>
+              <span class="item__corpo">
+                <span class="item__nome">{{ x.l.descricao }}</span>
+                <span class="item__meta">{{ x.meta }}</span>
+                <span class="progresso"><span [style.width.%]="x.progresso"></span></span>
+              </span>
+              <span class="item__valor">
+                {{ x.valorParcela | currency }}
+                <span class="item__meta">faltam {{ x.saldo | currency }}</span>
+              </span>
+            </div>
+          } @empty {
+            <p class="nada">Nenhuma compra parcelada em aberto. Compras com 2 ou mais parcelas lançadas nos cartões aparecem aqui.</p>
+          }
+        </section>
+
+        <section class="bloco">
+          <h2 class="bloco__titulo">Tudo que já está comprometido no mês que vem</h2>
+          <div class="linhas">
+            <div><span>Parcelas do cartão</span><span class="num">{{ comprometido().parcelas | currency }}</span></div>
+            <div><span>Assinaturas</span><span class="num">{{ comprometido().assinaturas | currency }}</span></div>
+            <div><span>Contas fixas e dívidas</span><span class="num">{{ comprometido().contas | currency }}</span></div>
+            <div class="total"><span>Total</span><span class="num">{{ comprometido().total | currency }}</span></div>
+          </div>
+        </section>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  @if (aba() === 0) {
+    <button mat-fab extended class="fab" (click)="novaAssinatura()"><mat-icon>add</mat-icon>Assinatura</button>
+  } @else if (aba() === 1) {
+    <button mat-fab extended class="fab" (click)="novaConta()"><mat-icon>add</mat-icon>Conta</button>
+  }
+</div>

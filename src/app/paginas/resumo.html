@@ -1,0 +1,146 @@
+<div class="tela">
+  <header class="tela__topo">
+    <div>
+      <h1 class="tela__titulo">Resumo</h1>
+      <p class="tela__sub">Seu mês de {{ nomeMes() }}</p>
+    </div>
+  </header>
+
+  @if (store.vazio()) {
+    <section class="boas-vindas">
+      <h2>Tudo que entra, sai e sobra, num lugar só.</h2>
+      <p>Comece pela sua renda em Divisão e depois cadastre cartões, assinaturas e contas fixas. Seus dados ficam só neste aparelho.</p>
+      <div class="boas-vindas__acoes">
+        <a mat-flat-button routerLink="/divisao">Cadastrar renda</a>
+        <button mat-button (click)="store.carregarExemplo()">Ver com dados de exemplo</button>
+      </div>
+    </section>
+  }
+
+  <section class="hero" aria-label="Saldo do mês">
+    <p class="hero__rotulo">{{ sobra() >= 0 ? 'Sobrou até agora' : 'Faltou até agora' }}</p>
+    <p class="hero__valor" [class.negativo]="sobra() < 0">{{ sobra() | currency }}</p>
+    <div class="hero__fluxo">
+      <div><span class="ponto entrou"></span>Entrou <strong>{{ totalEntradas() | currency }}</strong></div>
+      <div><span class="ponto saiu"></span>Saiu <strong>{{ totalSaidas() | currency }}</strong></div>
+    </div>
+
+    <div class="grafico" role="img" aria-label="Entradas e saídas dos últimos seis meses">
+      @for (m of meses(); track m.mes) {
+        <div class="grafico__mes" [class.atual]="m.atual">
+          <div class="grafico__barras">
+            <span class="barra entrou" [style.height.%]="m.hEntrou" [title]="'Entrou ' + (m.entrou | currency)"></span>
+            <span class="barra saiu" [style.height.%]="m.hSaiu" [title]="'Saiu ' + (m.saiu | currency)"></span>
+          </div>
+          <span class="grafico__rotulo">{{ m.rotulo }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (investido().total > 0 || investido().planejado > 0) {
+    <a class="investido" routerLink="/divisao">
+      <mat-icon>savings</mat-icon>
+      <span class="investido__corpo">
+        <span class="investido__rotulo">Investido até agora</span>
+        <span class="investido__valor num">{{ investido().total | currency }}</span>
+      </span>
+      <span class="investido__mes">
+        @if (investido().doMes > 0) {
+          <strong class="num">+{{ investido().doMes | currency }}</strong> este mês
+        } @else if (investido().planejado > 0) {
+          aporte do mês: <strong class="num">{{ investido().planejado | currency }}</strong>
+        }
+      </span>
+    </a>
+  }
+
+  @if (alertas.lista().length) {
+    <section class="alertas" aria-label="Alertas">
+      <h2 class="bloco__titulo">Precisa da sua atenção</h2>
+      @for (a of alertas.lista(); track a.id) {
+        <a class="alerta" [class]="'alerta n-' + a.nivel" [routerLink]="a.rota">
+          <mat-icon class="alerta__icone">{{ a.icone }}</mat-icon>
+          <span class="alerta__texto">
+            <strong>{{ a.titulo }}</strong>
+            <span>{{ a.detalhe }}</span>
+          </span>
+        </a>
+      }
+    </section>
+  }
+
+  @if (maiorCategoria(); as top) {
+    <section class="bloco">
+      <h2 class="bloco__titulo">Onde mais saiu dinheiro</h2>
+      <div class="top">
+        <span class="top__icone" [style.background]="top.cor"><mat-icon>{{ top.icone }}</mat-icon></span>
+        <div>
+          <p class="top__nome">{{ top.categoria }}</p>
+          <p class="top__valor">{{ top.valor | currency }} <span>{{ top.pct | percent }} das saídas</span></p>
+        </div>
+      </div>
+      @for (c of outrasCategorias(); track c.categoria) {
+        <div class="cat">
+          <span class="cat__nome">{{ c.categoria }}</span>
+          <span class="cat__trilho"><span [style.width.%]="(c.valor / top.valor) * 100" [style.background]="c.cor"></span></span>
+          <span class="cat__valor">{{ c.valor | currency }}</span>
+        </div>
+      }
+    </section>
+  }
+
+  @if (faturas().length) {
+    <section class="bloco">
+      <div class="bloco__linha">
+        <h2 class="bloco__titulo">Faturas abertas</h2>
+        <a mat-button routerLink="/cartoes">Ver cartões</a>
+      </div>
+      @for (f of faturas(); track f.cartao.id) {
+        <div class="fatura">
+          <div class="fatura__topo">
+            <span><span class="fatura__cor" [style.background]="f.cartao.cor"></span>{{ f.cartao.nome }} <span class="fatura__meta">{{ rotuloMesLongo(f.mes) }}</span></span>
+            <span class="num">{{ f.total | currency }}
+              @if (f.cartao.limiteGasto) { <span class="fatura__meta">/ {{ f.cartao.limiteGasto | currency }}</span> }
+            </span>
+          </div>
+          @if (f.cartao.limiteGasto) {
+            <app-medidor [pct]="f.pct" [aviso]="store.estado().config.faturaAviso" [perigo]="store.estado().config.faturaPerigo" [rotulo]="'Fatura ' + f.cartao.nome" />
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (comprometido().total > 0) {
+    <section class="bloco">
+      <h2 class="bloco__titulo">Já comprometido em {{ comprometido().nomeMes }}</h2>
+      <p class="comp__valor num">{{ comprometido().total | currency }}
+        @if (comprometido().renda) { <span>{{ comprometido().pct | percent }} da renda</span> }
+      </p>
+      <div class="comp__pilha" aria-hidden="true">
+        <span class="p-parc" [style.flex]="comprometido().parcelas"></span>
+        <span class="p-ass" [style.flex]="comprometido().assinaturas"></span>
+        <span class="p-cont" [style.flex]="comprometido().contas"></span>
+      </div>
+      <div class="comp__legenda">
+        <span><i class="p-parc"></i>Parcelas {{ comprometido().parcelas | currency }}</span>
+        <span><i class="p-ass"></i>Assinaturas {{ comprometido().assinaturas | currency }}</span>
+        <span><i class="p-cont"></i>Contas {{ comprometido().contas | currency }}</span>
+      </div>
+    </section>
+  }
+
+  @if (potes().length) {
+    <section class="potes">
+      @for (r of potes(); track r.pote.id) {
+        <a class="pote" [routerLink]="r.pote.id === 'almoco' ? '/almoco' : '/metas'" [class.negativo]="r.disponivelHoje < 0">
+          <mat-icon>{{ r.pote.icone }}</mat-icon>
+          <span class="pote__nome">{{ r.pote.nome }}</span>
+          <span class="pote__valor num">{{ r.disponivelHoje | currency }}</span>
+          <span class="pote__sub">para hoje</span>
+        </a>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,179 @@
+@use '@angular/material' as mat;
+
+:root {
+  --fundo: #000000;
+  --superficie: #100a19;
+  --superficie-2: #1b1328;
+  --superficie-3: #261c37;
+  --linha: #2c2240;
+  --trilho: #261c37;
+  --texto: #f4efff;
+  --texto-2: #a89dbf;
+  --roxo: #9d6bff;
+  --roxo-claro: #d4c0ff;
+  --roxo-fundo: #241446;
+  --amarelo: #ffd43b;
+  --verde: #4be39a;
+  --laranja: #ff9f43;
+  --perigo: #ff5d73;
+
+  --fonte-display: 'Unbounded Variable', 'Figtree Variable', system-ui, sans-serif;
+  --fonte-texto: 'Figtree Variable', system-ui, -apple-system, sans-serif;
+
+  --raio-g: 28px;
+  --raio-m: 18px;
+  --raio-p: 12px;
+  --seguro-baixo: env(safe-area-inset-bottom, 0px);
+  --seguro-topo: env(safe-area-inset-top, 0px);
+}
+
+html {
+  height: 100%;
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$violet-palette,
+        tertiary: mat.$yellow-palette,
+      ),
+      typography: (
+        plain-family: 'Figtree Variable',
+        brand-family: 'Unbounded Variable',
+      ),
+      density: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: #9d6bff,
+      on-primary: #13002e,
+      primary-container: #2d1a55,
+      on-primary-container: #e6dbff,
+      surface: #100a19,
+      surface-container: #1b1328,
+      surface-container-high: #1b1328,
+      surface-container-highest: #261c37,
+      surface-container-low: #100a19,
+      on-surface: #f4efff,
+      on-surface-variant: #a89dbf,
+      outline: #4a3d63,
+      outline-variant: #2c2240,
+      error: #ff5d73,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+button { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
+
+.num { font-variant-numeric: tabular-nums; }
+
+/* Superfícies compartilhadas pelas telas */
+.tela {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(var(--seguro-topo) + 20px) 18px calc(var(--seguro-baixo) + 110px);
+}
+
+.tela__topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tela__titulo {
+  font-family: var(--fonte-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.tela__sub { color: var(--texto-2); font-size: 0.9375rem; margin-top: 4px; }
+
+.bloco {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+
+.bloco__titulo {
+  font-family: var(--fonte-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+}
+
+.vazio-tela {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--texto-2);
+  .mat-icon { font-size: 40px; width: 40px; height: 40px; color: var(--roxo); }
+  p { margin: 10px auto 18px; max-width: 36ch; }
+}
+
+/* Linha de lista reutilizada */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  &:last-child { border-bottom: 0; }
+}
+.item__icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--superficie-3);
+  .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+.item__corpo { flex: 1; min-width: 0; }
+.item__nome { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item__meta { display: block; font-size: 0.8125rem; color: var(--texto-2); }
+.item__valor { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+.fab {
+  position: fixed !important;
+  right: max(18px, calc(50vw - 262px));
+  bottom: calc(var(--seguro-baixo) + 96px);
+  z-index: 5;
+}
+
+.mat-mdc-dialog-container .mat-mdc-dialog-surface { border-radius: var(--raio-g) !important; }
+.mat-mdc-dialog-title { font-family: var(--fonte-display) !important; font-size: 1.125rem !important; }
+.mat-mdc-tab-group { --mat-tab-header-divider-color: var(--linha); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
